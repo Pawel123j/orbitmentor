@@ -4,7 +4,7 @@ OrbitMentor is an offline learning planner for aspiring developers. Choose a car
 
 ## What it includes
 
-- onboarding for six developer paths, current level and daily focus time;
+- onboarding for six developer paths, current level and daily focus time (choices are saved when you tap **Start my roadmap**; if a saved profile exists but onboarding was not finished, for example after restoring such a backup, the form starts from that profile's choices);
 - roadmap tasks, quests, XP, streaks, quiz history and project ideas;
 - local progress stored with Zustand and AsyncStorage;
 - versioned JSON backup and restore from the Profile screen.

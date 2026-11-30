@@ -13,6 +13,7 @@ import { colors, gradients, radii, spacing, typography } from "../src/constants/
 import { dailyTimes, getGoal, goals, levels } from "../src/data/goals";
 import { useAppStore } from "../src/store/useAppStore";
 import type { DailyTime, GoalId, Level } from "../src/types";
+import { getOnboardingDefaults } from "../src/utils/onboarding";
 
 const goalIds = goals.map((goal) => goal.id);
 
@@ -28,6 +29,9 @@ type OnboardingForm = z.infer<typeof onboardingSchema>;
 
 export default function OnboardingScreen() {
   const completeOnboarding = useAppStore((state) => state.completeOnboarding);
+  const profile = useAppStore((state) => state.profile);
+  // `values` also applies a profile that finishes hydrating after mount.
+  const savedChoices = useMemo(() => getOnboardingDefaults(profile), [profile]);
   const {
     handleSubmit,
     setValue,
@@ -35,11 +39,7 @@ export default function OnboardingScreen() {
     formState: { errors }
   } = useForm<OnboardingForm>({
     resolver: zodResolver(onboardingSchema),
-    defaultValues: {
-      goalId: "frontend",
-      level: "beginner",
-      dailyTime: 30
-    }
+    values: savedChoices
   });
 
   const selectedGoalId = useWatch({ control, name: "goalId" });
