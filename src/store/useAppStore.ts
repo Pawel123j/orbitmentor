@@ -45,6 +45,9 @@ type PersistedAppState = Pick<
 >;
 
 const goalId = z.enum(["frontend", "backend", "mobile", "python", "cybersecurity", "data"]);
+// These lists are sets in the store (addUnique). A repeated id in a stored or
+// pasted copy is kept once, at its first position, so it cannot be counted twice.
+const idSet = z.array(z.string()).transform((ids) => [...new Set(ids)]);
 export const persistedSchema = z.object({
   onboardingCompleted: z.boolean(),
   profile: z.object({
@@ -55,15 +58,15 @@ export const persistedSchema = z.object({
   xp: z.number().int().nonnegative(),
   streak: z.number().int().nonnegative(),
   lastQuestCompletionDate: z.string().nullable(),
-  completedTasks: z.array(z.string()),
-  rewardedTaskIds: z.array(z.string()),
-  completedQuests: z.array(z.string()),
+  completedTasks: idSet,
+  rewardedTaskIds: idSet,
+  completedQuests: idSet,
   quizResults: z.array(z.object({
     id: z.string(), goalId, score: z.number().int().nonnegative(),
     total: z.number().int().positive(), xpEarned: z.number().int().nonnegative(),
     completedAt: z.string()
   })),
-  exploredPortfolioIdeas: z.array(z.string())
+  exploredPortfolioIdeas: idSet
 }).refine((state) => !state.onboardingCompleted || state.profile !== null);
 
 const addUnique = (items: string[], value: string) =>

@@ -9,7 +9,7 @@ OrbitMentor is an offline learning planner for aspiring developers. Choose a car
 - local progress stored with Zustand and AsyncStorage;
 - versioned JSON backup and restore from the Profile screen.
 
-Backup format v1 wraps the current progress in an `orbitmentor` envelope. Import accepts that version and the previous unversioned local payload. The app validates the entire payload before writing it; failed writes leave current progress visible. Backup JSON is readable and unencrypted, so store it privately. Progress stays on this device unless you export a copy.
+Backup format v1 wraps the current progress in an `orbitmentor` envelope. Import accepts that version and the previous unversioned local payload. The app validates the entire payload before writing it; failed writes leave current progress visible. Completed tasks, rewarded tasks, completed quests and explored project ideas are sets: an identifier repeated in a backup or stored copy is restored once, at its first position, so it never counts twice toward progress or achievements. Quiz history is a list and keeps every entry. Backup JSON is readable and unencrypted, so store it privately. Progress stays on this device unless you export a copy.
 
 Restoring waits for earlier saves and temporarily locks progress actions across the app. A blocking progress message remains visible until the imported snapshot is saved and displayed. If saving fails, the existing progress stays visible and actions become available again. Regression tests delay storage writes and check import, competing actions, failed writes, retries and restart consistency.
 
