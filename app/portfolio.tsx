@@ -55,7 +55,7 @@ export default function PortfolioScreen() {
             <AppCard key={idea.id} contentStyle={styles.ideaCard}>
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ expanded }}
+                aria-expanded={expanded}
                 onPress={() => setExpandedId((current) => (current === idea.id ? null : idea.id))}
               >
                 <View style={styles.ideaHeader}>
