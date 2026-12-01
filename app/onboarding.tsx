@@ -13,6 +13,7 @@ import { colors, gradients, radii, spacing, typography } from "../src/constants/
 import { dailyTimes, getGoal, goals, levels } from "../src/data/goals";
 import { useAppStore } from "../src/store/useAppStore";
 import type { DailyTime, GoalId, Level } from "../src/types";
+import { choiceA11yProps, choiceGroupA11yProps } from "../src/utils/a11y";
 
 const goalIds = goals.map((goal) => goal.id);
 
@@ -70,16 +71,14 @@ export default function OnboardingScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Career goal</Text>
-        <View style={styles.grid}>
+        <View style={styles.grid} {...choiceGroupA11yProps("Career goal")}>
           {goals.map((goal) => {
             const selected = goal.id === selectedGoalId;
 
             return (
               <Pressable
                 key={goal.id}
-                accessibilityRole="button"
-                accessibilityState={{ selected }}
-                onPress={() => setValue("goalId", goal.id, { shouldValidate: true })}
+                {...choiceA11yProps(selected, () => setValue("goalId", goal.id, { shouldValidate: true }))}
                 style={[styles.goalOption, selected && styles.goalOptionSelected]}
               >
                 <LinearGradient colors={goal.gradient} style={styles.goalIcon}>
@@ -102,7 +101,7 @@ export default function OnboardingScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Current level</Text>
-        <View style={styles.optionStack}>
+        <View style={styles.optionStack} {...choiceGroupA11yProps("Current level")}>
           {levels.map((level) => (
             <ChoiceRow
               key={level.id}
@@ -117,13 +116,13 @@ export default function OnboardingScreen() {
 
       <View style={styles.section}>
         <Text style={styles.sectionLabel}>Daily focus time</Text>
-        <View style={styles.timeRow}>
+        <View style={styles.timeRow} {...choiceGroupA11yProps("Daily focus time")}>
           {dailyTimes.map((time) => (
             <Pressable
               key={time.value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: selectedDailyTime === time.value }}
-              onPress={() => setValue("dailyTime", time.value as DailyTime, { shouldValidate: true })}
+              {...choiceA11yProps(selectedDailyTime === time.value, () =>
+                setValue("dailyTime", time.value as DailyTime, { shouldValidate: true })
+              )}
               style={[styles.timeOption, selectedDailyTime === time.value && styles.timeOptionSelected]}
             >
               <Text style={styles.timeTitle}>{time.title}</Text>
@@ -155,9 +154,7 @@ function ChoiceRow({
 }) {
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
+      {...choiceA11yProps(selected, onPress)}
       style={[styles.choiceRow, selected && styles.choiceRowSelected]}
     >
       <View style={[styles.radio, selected && styles.radioSelected]}>

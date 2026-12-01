@@ -66,7 +66,7 @@ export function RoadmapModuleCard({
               <Pressable
                 key={task.id}
                 accessibilityRole="checkbox"
-                accessibilityState={{ checked: isCompleted }}
+                aria-checked={isCompleted}
                 onPress={() => onToggleTask(task.id)}
                 style={[styles.taskRow, isCompleted && styles.taskRowDone]}
               >
