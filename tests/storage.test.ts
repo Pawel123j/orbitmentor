@@ -178,3 +178,38 @@ test("hydration blocks progress changes and imports until stored data is availab
   expect(store.getState()).toMatchObject({ ...empty, xp: 70, hasHydrated: true });
   expect(mockSetItem).not.toHaveBeenCalled();
 });
+
+test("restore keeps each identifier set: distinct ids unchanged, repeated ids counted once", async () => {
+  const store = await load(null);
+  const api = await import("../src/store/useAppStore");
+  const { getCompletedTaskCount, getRoadmapProgress } = await import("../src/utils/progress");
+  const profile = { goalId: "python", level: "beginner", dailyTime: 15, createdAt: "2026-01-01T00:00:00.000Z" };
+  const backup = (ids: string[]) => JSON.stringify({ app: "orbitmentor", version: 1, state: {
+    ...empty, onboardingCompleted: true, profile, xp: 15,
+    completedTasks: ids, rewardedTaskIds: ids, completedQuests: ids.map((id) => `2026-01-01-${id}`), exploredPortfolioIdeas: ids
+  } });
+
+  // Typical export: distinct ids survive export -> restore -> export unchanged and in order.
+  await api.importProgress(backup(["python-functions", "python-data-types"]));
+  expect(store.getState().completedTasks).toEqual(["python-functions", "python-data-types"]);
+  expect(JSON.parse(api.exportProgress()).state.completedTasks).toEqual(["python-functions", "python-data-types"]);
+  expect(getCompletedTaskCount("python", store.getState().completedTasks)).toBe(2);
+
+  // Boundary: a pasted backup that lists one task twice is one completed task, not two.
+  await api.importProgress(backup(["python-data-types", "python-data-types"]));
+  const state = store.getState();
+  expect(state.completedTasks).toEqual(["python-data-types"]);
+  expect(state.rewardedTaskIds).toEqual(["python-data-types"]);
+  expect(state.completedQuests).toEqual(["2026-01-01-python-data-types"]);
+  expect(state.exploredPortfolioIdeas).toEqual(["python-data-types"]);
+  expect(getCompletedTaskCount("python", state.completedTasks)).toBe(1);
+  expect(getRoadmapProgress("python", state.completedTasks)).toBe(8);
+  expect(JSON.parse(mockSetItem.mock.calls.at(-1)[1]).state.completedTasks).toEqual(["python-data-types"]);
+  expect(JSON.parse(api.exportProgress()).state.completedTasks).toEqual(["python-data-types"]);
+});
+
+test("hydration counts a repeated stored identifier once without rewriting storage", async () => {
+  const store = await load(JSON.stringify({ ...empty, completedTasks: ["a", "b", "a"] }));
+  expect(store.getState().completedTasks).toEqual(["a", "b"]);
+  expect(mockSetItem).not.toHaveBeenCalled();
+});
