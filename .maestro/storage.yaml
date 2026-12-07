@@ -34,8 +34,16 @@ appId: com.orbitmentor.app.storagetest
 
 # 3. Export a backup of that state and keep its text.
 - openLink: "orbitmentor-storage-test://backup"
+- extendedWaitUntil:
+    visible: "Backup and restore"
+    timeout: 20000
 - tapOn: "Create backup"
-- assertVisible: "Backup ready.*"
+- extendedWaitUntil:
+    visible:
+      id: "backup-json"
+      text: ".*orbitmentor.*"
+    timeout: 10000
+- takeScreenshot: 03a-backup-created
 - copyTextFrom:
     id: "backup-json"
 
@@ -51,6 +59,9 @@ appId: com.orbitmentor.app.storagetest
 
 # 5. Restore the previously exported backup.
 - openLink: "orbitmentor-storage-test://backup"
+- extendedWaitUntil:
+    visible: "Backup and restore"
+    timeout: 20000
 - tapOn:
     id: "backup-json"
 - pasteText
