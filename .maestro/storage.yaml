@@ -2,19 +2,83 @@ appId: com.orbitmentor.app.storagetest
 ---
 # Install a build made with APP_VARIANT=storage-test first. This application ID
 # is intentionally different from the user's normal installation.
+# CI: .github/workflows/android-maestro.yml (Android emulator).
+
+# 1. Fresh test sandbox: finish onboarding and complete one daily quest.
 - launchApp:
     clearState: true
-- tapOn: "Start my roadmap"
-- openLink: "orbitmentor-storage-test://quests"
+- runFlow: onboarding.yaml
+- runFlow: open-quests-tab.yaml
+- extendedWaitUntil:
+    visible: "0/[1-9] quests complete"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Complete .*"
+    direction: DOWN
 - tapOn:
     text: "Complete .*"
     index: 0
 - assertVisible: "Quest completed"
+- takeScreenshot: 01-quest-completed
+
+# 2. The completed quest survives two process restarts.
 - stopApp
 - launchApp
-- openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "Quest completed"
+- runFlow: open-quests-tab.yaml
+- runFlow: assert-one-completed.yaml
 - stopApp
 - launchApp
+- runFlow: open-quests-tab.yaml
+- runFlow: assert-one-completed.yaml
+- takeScreenshot: 02-after-second-restart
+
+# 3. Export a backup of that state and keep its text.
+- openLink: "orbitmentor-storage-test://backup"
+- extendedWaitUntil:
+    visible: "Backup and restore"
+    timeout: 20000
+- tapOn: "Create backup"
+- extendedWaitUntil:
+    visible:
+      id: "backup-json"
+      text: ".*orbitmentor.*"
+    timeout: 10000
+- takeScreenshot: 03a-backup-created
+- copyTextFrom:
+    id: "backup-json"
+
+# 4. Wipe the test sandbox: no quest is completed any more.
+- launchApp:
+    clearState: true
+- runFlow: onboarding.yaml
+- runFlow: open-quests-tab.yaml
+- extendedWaitUntil:
+    visible: "0/[1-9] quests complete"
+    timeout: 20000
+- takeScreenshot: 03-wiped-before-restore
+
+# 5. Restore the previously exported backup.
+- openLink: "orbitmentor-storage-test://backup"
+- extendedWaitUntil:
+    visible: "Backup and restore"
+    timeout: 20000
+- tapOn:
+    id: "backup-json"
+- pasteText
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Replace progress from backup"
+    direction: DOWN
+- tapOn: "Replace progress from backup"
+- scrollUntilVisible:
+    element: "Progress restored and saved on this device."
+    direction: DOWN
+
+# 6. The same state is visible, also after another process restart.
 - openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "Quest completed"
+- runFlow: assert-one-completed.yaml
+- stopApp
+- launchApp
+- runFlow: open-quests-tab.yaml
+- runFlow: assert-one-completed.yaml
+- takeScreenshot: 04-restored-after-restart

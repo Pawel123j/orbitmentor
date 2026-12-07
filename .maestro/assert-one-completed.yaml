@@ -1,0 +1,9 @@
+appId: com.orbitmentor.app.storagetest
+---
+# Subflow: on the quests screen, exactly one daily quest is completed.
+- extendedWaitUntil:
+    visible: "1/[1-9] quests complete"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Quest completed"
+    direction: DOWN

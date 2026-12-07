@@ -1,0 +1,9 @@
+appId: com.orbitmentor.app.storagetest
+---
+# Subflow: after launch, wait until stored progress is loaded (tab bar shown),
+# then open the Quests tab. A deep link sent before hydration is replaced by
+# the start redirect, so the tab is used instead.
+- extendedWaitUntil:
+    visible: "CURRENT RANK"
+    timeout: 30000
+- tapOn: "Quests"
