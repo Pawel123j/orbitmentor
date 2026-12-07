@@ -2,19 +2,68 @@ appId: com.orbitmentor.app.storagetest
 ---
 # Install a build made with APP_VARIANT=storage-test first. This application ID
 # is intentionally different from the user's normal installation.
+# CI: .github/workflows/android-maestro.yml (Android emulator).
+
+# 1. Fresh test sandbox: finish onboarding and complete one daily quest.
 - launchApp:
     clearState: true
 - tapOn: "Start my roadmap"
 - openLink: "orbitmentor-storage-test://quests"
+- assertVisible: "0/.* quests complete"
 - tapOn:
     text: "Complete .*"
     index: 0
 - assertVisible: "Quest completed"
+- assertVisible: "1/.* quests complete"
+- takeScreenshot: 01-quest-completed
+
+# 2. The completed quest survives two process restarts.
 - stopApp
 - launchApp
 - openLink: "orbitmentor-storage-test://quests"
 - assertVisible: "Quest completed"
+- assertVisible: "1/.* quests complete"
 - stopApp
 - launchApp
 - openLink: "orbitmentor-storage-test://quests"
 - assertVisible: "Quest completed"
+- assertVisible: "1/.* quests complete"
+- takeScreenshot: 02-after-second-restart
+
+# 3. Export a backup of that state and keep its text.
+- openLink: "orbitmentor-storage-test://backup"
+- tapOn: "Create backup"
+- assertVisible: "Backup ready.*"
+- copyTextFrom:
+    id: "backup-json"
+
+# 4. Wipe the test sandbox: the quest must no longer be completed.
+- launchApp:
+    clearState: true
+- tapOn: "Start my roadmap"
+- openLink: "orbitmentor-storage-test://quests"
+- assertVisible: "0/.* quests complete"
+- assertNotVisible: "Quest completed"
+- takeScreenshot: 03-wiped-before-restore
+
+# 5. Restore the previously exported backup.
+- openLink: "orbitmentor-storage-test://backup"
+- tapOn:
+    id: "backup-json"
+- pasteText
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Replace progress from backup"
+- tapOn: "Replace progress from backup"
+- assertVisible: "Progress restored and saved on this device."
+
+# 6. The same state is visible, also after another process restart.
+- openLink: "orbitmentor-storage-test://quests"
+- assertVisible: "Quest completed"
+- assertVisible: "1/.* quests complete"
+- stopApp
+- launchApp
+- openLink: "orbitmentor-storage-test://quests"
+- assertVisible: "Quest completed"
+- assertVisible: "1/.* quests complete"
+- takeScreenshot: 04-restored-after-restart

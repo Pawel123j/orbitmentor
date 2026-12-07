@@ -30,7 +30,7 @@ export default function BackupScreen() {
       <Text style={styles.copy}>Your learning progress stays on this device. This readable JSON copy includes your preferences, tasks and quiz history. It is not encrypted.</Text>
       <View style={styles.actions}>
         <GradientButton label="Create backup" onPress={exportBackup} />
-        <TextInput accessibilityLabel="Backup JSON" multiline editable={!busy} value={content} onChangeText={setContent} placeholder="Create a backup or paste one here" placeholderTextColor={colors.textDim} style={styles.input} />
+        <TextInput testID="backup-json" accessibilityLabel="Backup JSON" multiline editable={!busy} value={content} onChangeText={setContent} placeholder="Create a backup or paste one here" placeholderTextColor={colors.textDim} style={styles.input} />
         <GradientButton label="Share backup text" onPress={() => { void Share.share({ message: exportProgress(), title: "OrbitMentor backup" }).catch(() => setMessage("Sharing is unavailable. Create a backup and copy its text instead.")); }} />
         <Text style={styles.copy}>Replace progress overwrites your current profile and progress. Export your current progress first. Invalid or unsupported copies are rejected before anything changes.</Text>
         <GradientButton label={busy ? "Restoring…" : "Replace progress from backup"} onPress={() => { if (!busy) void restore(); }} />
