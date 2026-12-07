@@ -1,7 +1,6 @@
 appId: com.orbitmentor.app.storagetest
 ---
-# Subflow: on a freshly opened quests screen, exactly one daily quest is completed.
-- openLink: "orbitmentor-storage-test://quests"
+# Subflow: on the quests screen, exactly one daily quest is completed.
 - extendedWaitUntil:
     visible: "1/[1-9] quests complete"
     timeout: 20000

@@ -8,7 +8,7 @@ appId: com.orbitmentor.app.storagetest
 - launchApp:
     clearState: true
 - runFlow: onboarding.yaml
-- openLink: "orbitmentor-storage-test://quests"
+- runFlow: open-quests-tab.yaml
 - extendedWaitUntil:
     visible: "0/[1-9] quests complete"
     timeout: 20000
@@ -24,9 +24,11 @@ appId: com.orbitmentor.app.storagetest
 # 2. The completed quest survives two process restarts.
 - stopApp
 - launchApp
+- runFlow: open-quests-tab.yaml
 - runFlow: assert-one-completed.yaml
 - stopApp
 - launchApp
+- runFlow: open-quests-tab.yaml
 - runFlow: assert-one-completed.yaml
 - takeScreenshot: 02-after-second-restart
 
@@ -41,7 +43,7 @@ appId: com.orbitmentor.app.storagetest
 - launchApp:
     clearState: true
 - runFlow: onboarding.yaml
-- openLink: "orbitmentor-storage-test://quests"
+- runFlow: open-quests-tab.yaml
 - extendedWaitUntil:
     visible: "0/[1-9] quests complete"
     timeout: 20000
@@ -62,8 +64,10 @@ appId: com.orbitmentor.app.storagetest
     direction: DOWN
 
 # 6. The same state is visible, also after another process restart.
+- openLink: "orbitmentor-storage-test://quests"
 - runFlow: assert-one-completed.yaml
 - stopApp
 - launchApp
+- runFlow: open-quests-tab.yaml
 - runFlow: assert-one-completed.yaml
 - takeScreenshot: 04-restored-after-restart
