@@ -20,10 +20,22 @@ The test ID is `com.orbitmentor.app.storagetest`; normal installations remain
 `com.orbitmentor.app`. The flow clears **only the test application's** sandbox.
 Never change the flow to the normal application ID on a user's device.
 
-Expected: onboarding finishes, a quest is completed, and it remains completed
-after each stop/launch. Record OS, device, SDK, build identifier, Maestro version,
-video/log and result. This flow has been prepared but **has not run on a device**
-in the cloud environment. Native permission, disk-full and process-termination
+Expected: onboarding finishes, a quest is completed and stays completed after
+two stop/launch cycles. The flow then exports a backup, clears the test
+application's sandbox (quest no longer completed), pastes the exported copy,
+restores it and checks the same state on the quests screen, also after one more
+restart. Shared steps live in `.maestro/onboarding.yaml`,
+`.maestro/open-quests-tab.yaml` and `.maestro/assert-one-completed.yaml`.
+
+CI: `.github/workflows/android-maestro.yml` builds the storage-test release APK
+(x86_64, debug signing key) and runs the flow on an Android emulator. It uploads
+`orbitmentor-storage-test-apk` and `orbitmentor-maestro-results` (JUnit,
+screenshots, logcat, `environment.txt`) as Actions artifacts.
+
+Verified run (2026-12-07, [Actions run 47923834434](https://github.com/Pawel123j/orbitmentor/actions/runs/47923834434)):
+app 1.0.0 (versionCode 1), emulator `sdk_gphone64_x86_64`, Android 15 (API 35,
+AE3A.240806.043), Maestro 2.13.0: `1/1 Flow Passed`. This is an emulator result,
+not a physical phone. Native permission, disk-full and process-termination
 during-write scenarios still need device validation. Jest separately tests corrupt
 payloads, unavailable reads, failed writes and serialized write ordering.
 
