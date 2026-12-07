@@ -7,6 +7,12 @@ appId: com.orbitmentor.app.storagetest
 # 1. Fresh test sandbox: finish onboarding and complete one daily quest.
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "Career goal"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Start my roadmap"
+    direction: DOWN
 - tapOn: "Start my roadmap"
 - openLink: "orbitmentor-storage-test://quests"
 - assertVisible: "0/.* quests complete"
@@ -40,6 +46,12 @@ appId: com.orbitmentor.app.storagetest
 # 4. Wipe the test sandbox: the quest must no longer be completed.
 - launchApp:
     clearState: true
+- extendedWaitUntil:
+    visible: "Career goal"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Start my roadmap"
+    direction: DOWN
 - tapOn: "Start my roadmap"
 - openLink: "orbitmentor-storage-test://quests"
 - assertVisible: "0/.* quests complete"
@@ -54,6 +66,7 @@ appId: com.orbitmentor.app.storagetest
 - hideKeyboard
 - scrollUntilVisible:
     element: "Replace progress from backup"
+    direction: DOWN
 - tapOn: "Replace progress from backup"
 - assertVisible: "Progress restored and saved on this device."
 
