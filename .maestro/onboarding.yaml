@@ -1,0 +1,10 @@
+appId: com.orbitmentor.app.storagetest
+---
+# Subflow: finish onboarding with the default answers.
+- extendedWaitUntil:
+    visible: "Career goal"
+    timeout: 30000
+- scrollUntilVisible:
+    element: "Start my roadmap"
+    direction: DOWN
+- tapOn: "Start my roadmap"

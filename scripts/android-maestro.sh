@@ -22,5 +22,12 @@ maestro test .maestro/storage.yaml \
   --format junit --output "$out/maestro-junit.xml" \
   --test-output-dir "$out/maestro" --debug-output "$out/maestro-debug" || status=$?
 adb logcat -d > "$out/logcat.txt" || true
+if [ "$status" -ne 0 ]; then
+  # Artifacts are not always downloadable; print the final UI tree to the log.
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb pull /sdcard/ui.xml "$out/ui-on-failure.xml" >/dev/null 2>&1 || true
+  echo "--- UI on failure (text / content-desc) ---"
+  grep -o -E '(text|content-desc)="[^"]+"' "$out/ui-on-failure.xml" 2>/dev/null | head -80 || true
+fi
 echo "maestro_exit=$status" | tee -a "$out/environment.txt"
 exit "$status"

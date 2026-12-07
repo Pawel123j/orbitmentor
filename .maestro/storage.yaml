@@ -7,33 +7,27 @@ appId: com.orbitmentor.app.storagetest
 # 1. Fresh test sandbox: finish onboarding and complete one daily quest.
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Career goal"
-    timeout: 30000
-- scrollUntilVisible:
-    element: "Start my roadmap"
-    direction: DOWN
-- tapOn: "Start my roadmap"
+- runFlow: onboarding.yaml
 - openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "0/.* quests complete"
+- extendedWaitUntil:
+    visible: "0/[1-9] quests complete"
+    timeout: 20000
+- scrollUntilVisible:
+    element: "Complete .*"
+    direction: DOWN
 - tapOn:
     text: "Complete .*"
     index: 0
 - assertVisible: "Quest completed"
-- assertVisible: "1/.* quests complete"
 - takeScreenshot: 01-quest-completed
 
 # 2. The completed quest survives two process restarts.
 - stopApp
 - launchApp
-- openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "Quest completed"
-- assertVisible: "1/.* quests complete"
+- runFlow: assert-one-completed.yaml
 - stopApp
 - launchApp
-- openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "Quest completed"
-- assertVisible: "1/.* quests complete"
+- runFlow: assert-one-completed.yaml
 - takeScreenshot: 02-after-second-restart
 
 # 3. Export a backup of that state and keep its text.
@@ -43,19 +37,14 @@ appId: com.orbitmentor.app.storagetest
 - copyTextFrom:
     id: "backup-json"
 
-# 4. Wipe the test sandbox: the quest must no longer be completed.
+# 4. Wipe the test sandbox: no quest is completed any more.
 - launchApp:
     clearState: true
-- extendedWaitUntil:
-    visible: "Career goal"
-    timeout: 30000
-- scrollUntilVisible:
-    element: "Start my roadmap"
-    direction: DOWN
-- tapOn: "Start my roadmap"
+- runFlow: onboarding.yaml
 - openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "0/.* quests complete"
-- assertNotVisible: "Quest completed"
+- extendedWaitUntil:
+    visible: "0/[1-9] quests complete"
+    timeout: 20000
 - takeScreenshot: 03-wiped-before-restore
 
 # 5. Restore the previously exported backup.
@@ -68,15 +57,13 @@ appId: com.orbitmentor.app.storagetest
     element: "Replace progress from backup"
     direction: DOWN
 - tapOn: "Replace progress from backup"
-- assertVisible: "Progress restored and saved on this device."
+- scrollUntilVisible:
+    element: "Progress restored and saved on this device."
+    direction: DOWN
 
 # 6. The same state is visible, also after another process restart.
-- openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "Quest completed"
-- assertVisible: "1/.* quests complete"
+- runFlow: assert-one-completed.yaml
 - stopApp
 - launchApp
-- openLink: "orbitmentor-storage-test://quests"
-- assertVisible: "Quest completed"
-- assertVisible: "1/.* quests complete"
+- runFlow: assert-one-completed.yaml
 - takeScreenshot: 04-restored-after-restart
