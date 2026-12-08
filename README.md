@@ -88,4 +88,4 @@ passed the 69 Jest tests, security regressions, live dependency gate and web exp
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+All rights reserved. © 2026 Paweł Jankowicz. No use, copying, modification or distribution without written permission. See [LICENSE](LICENSE).
