@@ -10,6 +10,7 @@ import { colors, radii, spacing, typography } from "../../src/constants/theme";
 import { getGoal } from "../../src/data/goals";
 import { quizzes } from "../../src/data/quizzes";
 import { useAppStore } from "../../src/store/useAppStore";
+import { choiceA11yProps, choiceGroupA11yProps } from "../../src/utils/a11y";
 
 export default function QuizScreen() {
   const profile = useAppStore((state) => state.profile);
@@ -131,16 +132,14 @@ export default function QuizScreen() {
       ) : currentQuestion ? (
         <AppCard contentStyle={styles.questionCard}>
           <Text style={styles.question}>{currentQuestion.question}</Text>
-          <View style={styles.options}>
+          <View style={styles.options} {...choiceGroupA11yProps(currentQuestion.question)}>
             {currentQuestion.options.map((option, index) => {
               const selected = selectedOption === index;
 
               return (
                 <Pressable
                   key={option}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected }}
-                  onPress={() => setSelectedOption(index)}
+                  {...choiceA11yProps(selected, () => setSelectedOption(index))}
                   style={[styles.option, selected && styles.optionSelected]}
                 >
                   <View style={[styles.optionIndex, selected && styles.optionIndexSelected]}>
