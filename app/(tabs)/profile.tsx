@@ -11,7 +11,7 @@ import {
   UserRound,
   Zap
 } from "lucide-react-native";
-import { Alert, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { AchievementBadge } from "../../src/components/AchievementBadge";
 import { AppCard } from "../../src/components/AppCard";
 import { GradientButton } from "../../src/components/GradientButton";
@@ -23,6 +23,9 @@ import { getGoal } from "../../src/data/goals";
 import { portfolioIdeas } from "../../src/data/portfolioIdeas";
 import { useAppStore } from "../../src/store/useAppStore";
 import { getCompletedTaskCount, getCurrentRank, getRoadmapProgress, getTaskCount, getXpProgress } from "../../src/utils/progress";
+
+const RESET_CONFIRMATION =
+  "This clears XP, streaks, completed tasks, quests, quizzes, and achievements. Your onboarding choices stay saved.";
 
 export default function ProfileScreen() {
   const profile = useAppStore((state) => state.profile);
@@ -79,9 +82,15 @@ export default function ProfileScreen() {
   ];
 
   const confirmReset = () => {
+    // react-native-web implements Alert.alert as a no-op, so the web build
+    // uses the browser's own confirmation dialog.
+    if (Platform.OS === "web") {
+      if (globalThis.confirm?.(`Reset progress?\n\n${RESET_CONFIRMATION}`)) resetProgress();
+      return;
+    }
     Alert.alert(
       "Reset progress?",
-      "This clears XP, streaks, completed tasks, quests, quizzes, and achievements. Your onboarding choices stay saved.",
+      RESET_CONFIRMATION,
       [
         {
           text: "Cancel",
