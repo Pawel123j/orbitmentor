@@ -143,3 +143,64 @@ def test_selection_state_reaches_assistive_tech():
         idea.click()
         expect(idea).to_have_attribute('aria-expanded', 'true')
         assert not errors, errors
+
+
+DAMAGED = json.dumps({'app': 'orbitmentor', 'version': 1, 'state': {
+    'onboardingCompleted': True,
+    'profile': {'goalId': 'python', 'level': 'beginner', 'dailyTime': 30, 'createdAt': '2026-01-01T00:00:00.000Z'},
+    'xp': 'lots', 'streak': 2, 'lastQuestCompletionDate': '2026-01-02',
+    'completedTasks': ['python-functions'], 'rewardedTaskIds': ['python-functions'], 'completedQuests': [],
+    'quizResults': [{'id': 'q', 'goalId': 'python', 'score': 3, 'total': 0, 'xpEarned': 70, 'completedAt': '2026-01-02T00:00:00.000Z'}],
+    'exploredPortfolioIdeas': []
+}})
+
+
+def test_damaged_storage_is_repaired_and_the_damaged_copy_kept():
+    with static_site(REPO / 'dist') as url, browser() as b:
+        page = b.new_page(viewport={'width': 390, 'height': 844})
+        # Seed only on the first load, so the reload below shows the repaired state.
+        page.add_init_script("if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('orbitmentor-store', %s); }" % json.dumps(DAMAGED))
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(url)
+        expect(page.get_by_role('alert').filter(has_text='damaged')).to_be_visible()
+        page.get_by_role('button', name='Repair saved progress', exact=True).click()
+        page.get_by_role('button', name='Show damaged copy', exact=True).click()
+        assert page.get_by_label('Backup JSON').input_value() == DAMAGED
+        page.get_by_role('button', name='Recover readable progress', exact=True).click()
+        expect(page.get_by_role('alert').filter(has_text='Readable progress was recovered')).to_contain_text('XP, quiz results')
+        stored = page.evaluate("JSON.parse(localStorage.getItem('orbitmentor-store')).state")
+        assert stored['profile']['goalId'] == 'python'
+        assert stored['xp'] == 0 and stored['quizResults'] == [] and stored['completedTasks'] == ['python-functions']
+        kept = page.evaluate("Object.keys(localStorage).filter(k => k.startsWith('orbitmentor-store.damaged-')).map(k => localStorage.getItem(k))")
+        assert kept == [DAMAGED]
+        page.reload()
+        page.goto(url + '/roadmap')
+        expect(page.get_by_role('checkbox', checked=True)).to_have_count(1)
+        expect(page.get_by_text('damaged')).to_have_count(0)
+        assert not errors, errors
+
+
+def test_reset_progress_works_on_web_and_keeps_onboarding():
+    with static_site(REPO / 'dist') as url, browser() as b:
+        page = b.new_page(viewport={'width': 390, 'height': 844})
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.goto(url)
+        page.get_by_role('button', name='Start my roadmap', exact=True).click()
+        page.goto(url + '/quests')
+        page.get_by_role('button', name=re.compile('^Complete ')).first.click()
+        expect(page.get_by_role('button', name='Quest completed', exact=True)).to_have_count(1)
+        page.goto(url + '/profile')
+        dialogs = []
+        page.once('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
+        page.get_by_role('button', name='Reset progress', exact=True).click()
+        assert page.evaluate("JSON.parse(localStorage.getItem('orbitmentor-store')).state.xp") > 0
+        page.once('dialog', lambda dialog: (dialogs.append(dialog.message), dialog.accept()))
+        page.get_by_role('button', name='Reset progress', exact=True).click()
+        page.wait_for_function("JSON.parse(localStorage.getItem('orbitmentor-store')).state.xp === 0")
+        stored = page.evaluate("JSON.parse(localStorage.getItem('orbitmentor-store')).state")
+        assert stored['onboardingCompleted'] is True and stored['profile'] is not None
+        assert stored['completedQuests'] == [] and stored['completedTasks'] == []
+        assert len(dialogs) == 2 and dialogs[0].startswith('Reset progress?')
+        assert not errors, errors

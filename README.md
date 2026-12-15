@@ -13,6 +13,24 @@ Backup format v1 wraps the current progress in an `orbitmentor` envelope. Import
 
 Restoring waits for earlier saves and temporarily locks progress actions across the app. A blocking progress message remains visible until the imported snapshot is saved and displayed. If saving fails, the existing progress stays visible and actions become available again. Regression tests delay storage writes and check import, competing actions, failed writes, retries and restart consistency.
 
+## Empty or damaged local data
+
+- **Nothing saved yet** (first start, cleared storage, empty value): the app starts at onboarding with clean progress and saves normally.
+- **Storage cannot be read** (the storage call itself fails): a banner says so, nothing is written, and the session works without saving. Restart the app to retry; the stored copy is not touched.
+- **Saved progress is damaged** (not JSON, wrong shape, invalid values such as negative XP or an unknown path): a banner says so, nothing is written during normal use, and **Repair saved progress** opens Backup and restore, which offers:
+  - **Show damaged copy**: puts the damaged text in the backup box so you can copy it first;
+  - **Recover readable progress**: checks each field on its own, keeps every valid one, resets only the invalid fields (and drops invalid quiz entries or non-text ids), then lists what was reset;
+  - **Start fresh**: keeps only what you did in this session (for example a new onboarding);
+  - **Replace progress from backup**: restores a backup you exported earlier.
+
+  Before any of these replaces saved progress, the damaged text is saved on the device under a separate key, `orbitmentor-store.damaged-<time>`, so no recovery path deletes the original. Leftover task ids that are not in the current roadmap are ignored, so progress never goes above 100%.
+
+## Resetting progress
+
+- **Reset progress** (Profile screen, then confirm): clears XP, streak, completed tasks, daily quests, quiz history and explored project ideas. Your onboarding choices (path, level, daily time) stay. On the web build the confirmation is the browser's own dialog.
+- **Go back to an earlier state**: Profile, then **Backup and restore**, then paste a backup and **Replace progress from backup**. Export the current progress first if you may want it back.
+- **Remove everything, including onboarding**: clear the app's storage (Android: Settings, Apps, OrbitMentor, Storage, Clear storage; iOS: delete and reinstall the app; browser: clear this site's data). This also removes kept damaged copies. Export a backup first if you want to keep anything.
+
 ## Run locally
 
 Use Node.js 22.13+ or 24.3+ and npm:
@@ -41,7 +59,7 @@ npm run security:check
 npx expo export --platform web
 ```
 
-The browser E2E suite checks onboarding, quest and quiz persistence, corrupt/unavailable storage handling, and backup restore/rejection using the actual web export:
+The browser E2E suite checks onboarding, quest and quiz persistence, corrupt/unavailable storage handling, repair of damaged progress, reset from the Profile screen, and backup restore/rejection using the actual web export:
 
 ```bash
 python -m pip install -r e2e/requirements.txt
@@ -73,6 +91,16 @@ Expo SDK 58.0.14, React Native 0.88.0, React 19.3.0, TypeScript, Expo Router, Zu
 ## Limitations
 
 There is no account or cloud sync. Clearing app storage removes local progress unless you exported a backup. The backup is plain JSON. Native installability, large-text behavior and screen-reader behavior still need device validation.
+
+## Validation in this workspace — 2026-12-15
+
+Lint, TypeScript and 94 Jest tests across 5 suites pass. `tests/recovery.test.ts`
+covers empty storage, six kinds of damaged stored text, unreadable storage,
+salvage, start fresh, failed and retried repair, restore over damaged data and
+leftover task ids. All 7 browser E2E scenarios pass against the web export in
+system Chrome with its sandbox enabled, including damaged-data repair and web
+reset (the reset test fails on the previous code, where `Alert.alert` did nothing
+on the web). Not checked on a native Android/iOS device in this session.
 
 ## Validation in this workspace — 2026-11-12
 
