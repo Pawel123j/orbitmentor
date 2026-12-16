@@ -17,10 +17,24 @@ adb install -r "$apk"
   echo "maestro=$(maestro --version 2>/dev/null | tail -1)"
 } | tee "$out/environment.txt"
 adb logcat -c || true
+run_flow() {
+  maestro test .maestro/storage.yaml \
+    --format junit --output "$out/maestro-junit$1.xml" \
+    --test-output-dir "$out/maestro$1" --debug-output "$out/maestro-debug$1"
+}
 status=0
-maestro test .maestro/storage.yaml \
-  --format junit --output "$out/maestro-junit.xml" \
-  --test-output-dir "$out/maestro" --debug-output "$out/maestro-debug" || status=$?
+run_flow "" || status=$?
+if [ "$status" -ne 0 ]; then
+  # Right after emulator boot the first launch sometimes fails within seconds
+  # (main CI 2026-12-15: home screen shown, flow failed in 3 s; same commit
+  # passed on the PR). Retry once from a clean state; a real regression fails
+  # both attempts. The first attempt's output stays in the artifact.
+  echo "::warning::Maestro flow failed (exit $status), retrying once"
+  echo "maestro_first_attempt_exit=$status" >> "$out/environment.txt"
+  adb shell am force-stop "$pkg" || true
+  status=0
+  run_flow "-retry" || status=$?
+fi
 adb logcat -d > "$out/logcat.txt" || true
 if [ "$status" -ne 0 ]; then
   # Artifacts are not always downloadable; print the final UI tree to the log.
